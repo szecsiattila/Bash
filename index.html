@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scriptelés és automatizálás kvíz</title>
+
+<style>
+
+body{
+font-family:Arial,sans-serif;
+background:#0f172a;
+color:white;
+margin:0;
+padding:20px;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+background:#1e293b;
+padding:25px;
+border-radius:15px;
+box-shadow:0 0 20px rgba(0,0,0,.4);
+}
+
+h1{
+text-align:center;
+color:#38bdf8;
+}
+
+.question{
+margin-bottom:25px;
+padding:15px;
+background:#334155;
+border-radius:10px;
+transition:0.3s;
+}
+
+.question h3{
+margin-top:0;
+}
+
+button{
+background:#38bdf8;
+border:none;
+padding:12px 20px;
+color:black;
+font-weight:bold;
+border-radius:8px;
+cursor:pointer;
+font-size:16px;
+}
+
+button:hover{
+background:#0ea5e9;
+}
+
+.result{
+margin-top:20px;
+font-size:20px;
+text-align:center;
+font-weight:bold;
+}
+
+.correct{
+color:#22c55e;
+}
+
+.wrong{
+color:#ef4444;
+}
+
+.feedback{
+margin-top:10px;
+font-weight:bold;
+}
+
+code{
+background:#0f172a;
+padding:3px 6px;
+border-radius:5px;
+color:#facc15;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Scriptelés és automatizálás kvíz</h1>
+
+<form id="quizForm">
+
+</form>
+
+<div style="text-align:center">
+<button type="button" onclick="checkQuiz()">Kvíz kiértékelése</button>
+</div>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+const questions=[
+
+{
+question:"1. Mi a script elsődleges feladata?",
+answers:[
+"Automatikusan végrehajtani ismétlődő feladatokat",
+"Titkosítani a hálózati forgalmat",
+"Hardveres hibák javítása"
+],
+correct:0
+},
+
+{
+question:"2. Mi a Bash egyik előnye?",
+answers:[
+"Grafikus felületet igényel",
+"Gyors automatizálási lehetőséget biztosít Linux rendszereken",
+"Csak Windows alatt működik"
+],
+correct:1
+},
+
+{
+question:"3. Mi a shebang szerepe?",
+answers:[
+"Megadja melyik interpreter futtassa a scriptet",
+"Titkosítja a scriptet",
+"Hálózati jogosultságot állít be"
+],
+correct:0
+},
+
+{
+question:"4. Mi a ping sweep célja?",
+answers:[
+"Több IP-cím elérhetőségének vizsgálata",
+"Hálózati sebesség növelése",
+"DNS rekordok törlése"
+],
+correct:0
+},
+
+{
+question:"5. Miért használják gyakran a Pythont hálózati környezetben?",
+answers:[
+"Könnyű automatizálni hálózati feladatokat",
+"Csak routereken fut",
+"Nem igényel könyvtárakat"
+],
+correct:0
+},
+
+{
+question:"6. Mire használható a Netmiko?",
+answers:[
+"Hálózati eszközök CLI kezelésére",
+"Videók tömörítésére",
+"DNS zónák titkosítására"
+],
+correct:0
+},
+
+{
+question:"7. Mi a cron feladata Linux rendszeren?",
+answers:[
+"Feladatok időzített futtatása",
+"Felhasználók létrehozása",
+"Portok szkennelése"
+],
+correct:0
+},
+
+{
+question:"8. Miért fontos a konfigurációk mentése?",
+answers:[
+"Gyors visszaállítás és hibaelhárítás miatt",
+"Csökkenti a CPU terhelést",
+"Automatikusan gyorsítja a hálózatot"
+],
+correct:0
+},
+
+{
+question:"9. Mire használható a Paramiko?",
+answers:[
+"SSH kapcsolatok kezelésére Pythonban",
+"VLAN létrehozására",
+"DHCP tartományok kiosztására"
+],
+correct:0
+},
+
+{
+question:"10. Miért fontos a hibakezelés scriptíráskor?",
+answers:[
+"A script váratlan hibák esetén is kezelhető marad",
+"Növeli a merevlemez méretét",
+"Gyorsítja a WiFi kapcsolatot"
+],
+correct:0
+},
+
+{
+question:"11. Mit jelent az automatizálás?",
+answers:[
+"Feladatok emberi beavatkozás nélküli végrehajtása",
+"Kézi konfiguráció használata",
+"Hibák figyelmen kívül hagyása"
+],
+correct:0
+},
+
+{
+question:"12. Mire jó egy backup script?",
+answers:[
+"Konfigurációk automatikus mentésére",
+"Operációs rendszer törlésére",
+"RAM növelésére"
+],
+correct:0
+},
+
+{
+question:"13. Miért hasznos a ciklus használata scriptben?",
+answers:[
+"Ismétlődő műveletek végrehajtására",
+"CPU hőmérséklet mérésére",
+"IP címek titkosítására"
+],
+correct:0
+},
+
+{
+question:"14. Miért használnak naplófájlokat scriptelésnél?",
+answers:[
+"Hibák és események követésére",
+"Grafikus felület készítésére",
+"Memóriabővítésre"
+],
+correct:0
+},
+
+{
+question:"15. Mi történhet hibakezelés nélkül?",
+answers:[
+"A script váratlanul leállhat",
+"Automatikusan gyorsabb lesz",
+"Nő a sávszélesség"
+],
+correct:0
+}
+
+];
+
+const form=document.getElementById("quizForm");
+
+questions.forEach((q,index)=>{
+
+let html=`<div class="question">
+<h3>${q.question}</h3>`;
+
+q.answers.forEach((a,i)=>{
+
+html+=`
+<label>
+<input type="radio" name="q${index}" value="${i}">
+${a}
+</label><br>`;
+});
+
+html+="</div>";
+
+form.innerHTML+=html;
+
+});
+
+function checkQuiz(){
+
+let score=0;
+
+document.querySelectorAll(".feedback").forEach(el=>el.remove());
+
+document.querySelectorAll(".question").forEach(q=>{
+q.style.border="none";
+});
+
+questions.forEach((q,index)=>{
+
+let selected=document.querySelector(`input[name=q${index}]:checked`);
+let question=document.querySelectorAll(".question")[index];
+
+if(selected && parseInt(selected.value)===q.correct){
+
+score++;
+
+question.style.border="3px solid #22c55e";
+
+let feedback=document.createElement("div");
+feedback.className="feedback";
+feedback.style.color="#22c55e";
+feedback.innerHTML="✔ Helyes válasz";
+
+question.appendChild(feedback);
+
+}else{
+
+question.style.border="3px solid #ef4444";
+
+let feedback=document.createElement("div");
+feedback.className="feedback";
+feedback.style.color="#ef4444";
+feedback.innerHTML=`✖ Helyes válasz: <b>${q.answers[q.correct]}</b>`;
+
+question.appendChild(feedback);
+
+}
+
+});
+
+const result=document.getElementById("result");
+
+result.innerHTML=`Eredmény: ${score}/${questions.length}`;
+
+if(score>=13){
+
+result.className="result correct";
+result.innerHTML+="<br>Kiváló! A scriptjeid valószínűleg nem omlanak össze egy hiányzó zárójel miatt.";
+
+}
+else if(score>=8){
+
+result.className="result";
+result.innerHTML+="<br>Nem rossz. A hibakeresés még néha hosszabb lesz, mint maga a script.";
+
+}
+else{
+
+result.className="result wrong";
+result.innerHTML+="<br>Gyakorlás ajánlott. Valahol egy cron feladat sír csendben.";
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
